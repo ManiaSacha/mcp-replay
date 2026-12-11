@@ -1,0 +1,18 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.env
+.env.*
+.idea/
+.vscode/
+.DS_Store
+# Local recordings may hold real credentials: commit only reviewed fixtures.
+*.jsonl
+!tests/fixtures/*.jsonl
