@@ -25,6 +25,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     rec.add_argument("-o", "--output", required=True, metavar="FILE", help="recording to write")
     rec.add_argument("server", nargs=argparse.REMAINDER, help="server command, after --")
+
+    rep = sub.add_parser(
+        "replay",
+        help="serve a recording as a mock stdio MCP server",
+        description="Answer MCP requests on stdin from a recording, on stdout.",
+    )
+    rep.add_argument("recording", help="recording file to serve")
     return parser
 
 
@@ -45,4 +52,14 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.flush()
         sys.stderr.flush()
         os._exit(code)
+    if args.command == "replay":
+        from mcp_replay.recording import RecordingError, read_recording
+        from mcp_replay.replay import ReplayServer
+
+        try:
+            _, entries = read_recording(args.recording)
+        except RecordingError as e:
+            print(f"mcp-replay: {e}", file=sys.stderr)
+            return 2
+        return ReplayServer(entries).serve(sys.stdin.buffer, sys.stdout.buffer)
     return 0
