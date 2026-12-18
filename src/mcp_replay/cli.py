@@ -40,6 +40,10 @@ def build_parser() -> argparse.ArgumentParser:
                      help="replay recorded server notifications (default) or skip them")
     rep.add_argument("--latency", action="store_true",
                      help="reproduce recorded response timing (default: answer instantly)")
+
+    ins = sub.add_parser("inspect", help="summarize a recording",
+                         description="Print server info, tools, calls per tool and errors.")
+    ins.add_argument("recording", help="recording file to summarize")
     return parser
 
 
@@ -72,4 +76,15 @@ def main(argv: list[str] | None = None) -> int:
         server = ReplayServer(entries, mode=args.mode, strict=args.strict,
                               notifications=args.notifications == "replay", latency=args.latency)
         return server.serve(sys.stdin.buffer, sys.stdout.buffer)
+    if args.command == "inspect":
+        from mcp_replay.inspect import summarize
+        from mcp_replay.recording import RecordingError, read_recording
+
+        try:
+            header, entries = read_recording(args.recording)
+        except RecordingError as e:
+            print(f"mcp-replay: {e}", file=sys.stderr)
+            return 2
+        sys.stdout.write(summarize(args.recording, header, entries))
+        return 0
     return 0
