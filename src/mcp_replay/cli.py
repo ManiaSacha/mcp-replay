@@ -32,6 +32,14 @@ def build_parser() -> argparse.ArgumentParser:
         description="Answer MCP requests on stdin from a recording, on stdout.",
     )
     rep.add_argument("recording", help="recording file to serve")
+    rep.add_argument("--mode", choices=["match", "sequential"], default="match",
+                     help="match: order-independent (default); sequential: strict recorded order")
+    rep.add_argument("--strict", action="store_true",
+                     help="exit with code 1 after the first request the recording cannot answer")
+    rep.add_argument("--notifications", choices=["replay", "skip"], default="replay",
+                     help="replay recorded server notifications (default) or skip them")
+    rep.add_argument("--latency", action="store_true",
+                     help="reproduce recorded response timing (default: answer instantly)")
     return parser
 
 
@@ -61,5 +69,7 @@ def main(argv: list[str] | None = None) -> int:
         except RecordingError as e:
             print(f"mcp-replay: {e}", file=sys.stderr)
             return 2
-        return ReplayServer(entries).serve(sys.stdin.buffer, sys.stdout.buffer)
+        server = ReplayServer(entries, mode=args.mode, strict=args.strict,
+                              notifications=args.notifications == "replay", latency=args.latency)
+        return server.serve(sys.stdin.buffer, sys.stdout.buffer)
     return 0

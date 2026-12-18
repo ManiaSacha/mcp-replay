@@ -111,7 +111,7 @@ Exchange(method, params, norm_key, response_msg, response_t, request_t, notifica
   - `initialize` always matches the recorded `initialize` regardless of params, because clientInfo and protocolVersion differ between clients. If none was recorded, it is an error.
   - `ping` returns `{}` if no ping was recorded.
   - Incoming notifications are accepted silently.
-- **Server notifications**: with `--notifications replay` (the default), the notifications recorded after a request are written after its response, in recorded order. With `skip`, they are omitted.
+- **Server notifications**: with `--notifications replay` (the default), the notifications recorded after a request are written in their recorded order relative to its response (before or after it). With `skip`, they are omitted.
 - **Latency**: `--latency` sleeps `response_t - request_t` before responding. By default the response is instant.
 
 ### Unmatched requests

@@ -36,6 +36,7 @@ class Exchange:
     response: dict[str, Any] | None = None
     response_t: float | None = None
     notifications: list[Entry] = field(default_factory=list)
+    notifications_before_response: int = 0  # how many of them preceded the response
 
     @property
     def key(self) -> str:
@@ -61,6 +62,7 @@ def build_exchanges(entries: list[Entry]) -> list[Exchange]:
             ex = pending.pop(_id_key(msg["id"]), None)
             if ex is not None:
                 ex.response, ex.response_t = msg, e.t
+                ex.notifications_before_response = len(ex.notifications)
         elif e.dir == "s2c" and "method" in msg and "id" not in msg and exchanges:
             exchanges[-1].notifications.append(e)
     return exchanges
@@ -72,6 +74,8 @@ def request_key(method: str, params: Any) -> str:
 
 class Matcher:
     """Order-independent matching: first unused exchange, else reuse the last match."""
+
+    expected: Exchange | None = None  # only sequential mode knows what should come next
 
     def __init__(self, exchanges: list[Exchange]) -> None:
         self.exchanges = exchanges
@@ -100,3 +104,29 @@ class Matcher:
                 seen[ex.key] = (ex, round(ratio, 2))
         ranked = sorted(seen.values(), key=lambda c: (c[0].method != method, -c[1]))
         return ranked[:limit]
+
+
+class SequentialMatcher(Matcher):
+    """Strict order: each request must equal the next recorded request."""
+
+    def __init__(self, exchanges: list[Exchange]) -> None:
+        super().__init__(exchanges)
+        self._next = 0
+
+    @property
+    def expected(self) -> Exchange | None:  # type: ignore[override]
+        return self.exchanges[self._next] if self._next < len(self.exchanges) else None
+
+    def match(self, method: str, params: Any) -> Exchange | None:
+        ex = self.expected
+        if ex is None or ex.key != request_key(method, params):
+            return None
+        self._next += 1
+        return ex
+
+    def candidates(self, method: str, params: Any, limit: int = 3) -> list[tuple[Exchange, float]]:
+        ex = self.expected
+        if ex is None:
+            return []
+        return [(ex, round(difflib.SequenceMatcher(None, canonical(params),
+                                                   canonical(ex.params)).ratio(), 2))]
