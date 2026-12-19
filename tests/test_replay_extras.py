@@ -1,9 +1,11 @@
+import io
 import json
 import time
 
 from conftest import run_cli
 
 from mcp_replay.recording import Entry, Header, write_recording
+from mcp_replay.replay import ReplayServer
 
 
 def req(t, i, method, params=None):
@@ -108,13 +110,17 @@ def test_notifications_skip(tmp_path):
     assert out == [{"jsonrpc": "2.0", "id": 9, "result": "done"}]
 
 
-def test_latency(tmp_path):
+def test_latency_delays():
+    entries = [req(1.0, 1, "go"), note(1.2, "n"), res(1.5, 1, "done")]
+    timed = ReplayServer(entries, latency=True, log=io.StringIO())
+    instant = ReplayServer(entries, log=io.StringIO())
+    line = json.dumps(rq(1, "go"))
+    assert [round(d, 6) for d, _ in timed.handle(line)] == [0.2, 0.3]
+    assert [d for d, _ in instant.handle(line)] == [0.0, 0.0]
+
+
+def test_latency_end_to_end(tmp_path):
     path = recording(tmp_path, [req(0, 1, "slow"), res(0.5, 1, "S")])
     start = time.monotonic()
-    replay(path, lines(rq(1, "slow")), "--latency")
-    with_latency = time.monotonic() - start
-    start = time.monotonic()
-    replay(path, lines(rq(1, "slow")))
-    without = time.monotonic() - start
-    assert with_latency >= 0.5
-    assert with_latency - without >= 0.4
+    _, out = replay(path, lines(rq(1, "slow")), "--latency")
+    assert time.monotonic() - start >= 0.5 and out[0]["result"] == "S"
