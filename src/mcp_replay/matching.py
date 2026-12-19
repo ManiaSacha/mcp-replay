@@ -10,6 +10,7 @@ from typing import Any
 from mcp_replay.recording import Entry
 
 ANY_PARAMS_METHODS = {"initialize"}  # clientInfo/protocolVersion legitimately differ
+REDACTED = "[REDACTED]"  # written by `redact`; matches any value at replay
 
 
 def normalize(params: Any) -> Any:
@@ -68,6 +69,29 @@ def build_exchanges(entries: list[Entry]) -> list[Exchange]:
     return exchanges
 
 
+def _wild_equal(recorded: Any, received: Any) -> bool:
+    """Structural equality where a recorded REDACTED string matches anything."""
+    if recorded == REDACTED:
+        return True
+    if isinstance(recorded, dict) and isinstance(received, dict):
+        return recorded.keys() == received.keys() and all(
+            _wild_equal(v, received[k]) for k, v in recorded.items())
+    if isinstance(recorded, list) and isinstance(received, list):
+        return len(recorded) == len(received) and all(map(_wild_equal, recorded, received))
+    return recorded == received
+
+
+def _has_redacted(value: Any) -> bool:
+    return REDACTED in canonical(value)
+
+
+def matches(ex: Exchange, method: str, params: Any) -> bool:
+    if ex.key == request_key(method, params):
+        return True
+    return (ex.method == method and _has_redacted(ex.params)
+            and _wild_equal(normalize(ex.params), normalize(params)))
+
+
 def request_key(method: str, params: Any) -> str:
     return method if method in ANY_PARAMS_METHODS else f"{method} {canonical(params)}"
 
@@ -85,7 +109,8 @@ class Matcher:
         self._used: set[int] = set()
 
     def match(self, method: str, params: Any) -> Exchange | None:
-        found = self._by_key.get(request_key(method, params))
+        found = self._by_key.get(request_key(method, params)) or [
+            ex for ex in self.exchanges if matches(ex, method, params)]
         if not found:
             return None
         for ex in found:
@@ -119,7 +144,7 @@ class SequentialMatcher(Matcher):
 
     def match(self, method: str, params: Any) -> Exchange | None:
         ex = self.expected
-        if ex is None or ex.key != request_key(method, params):
+        if ex is None or not matches(ex, method, params):
             return None
         self._next += 1
         return ex
