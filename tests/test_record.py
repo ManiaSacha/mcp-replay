@@ -131,3 +131,19 @@ def test_sigterm_is_forwarded_to_server(tmp_path):
     assert c.proc.wait(10) == 128 + signal.SIGTERM
     c.close()
     assert len(read_recording(path)[1]) == 2
+
+
+def test_every_response_is_recorded_after_its_request(tmp_path):
+    path = tmp_path / "s.jsonl"
+    c = recorder(path)
+    for i in range(200):
+        c.request("tools/call", call("echo", text=str(i)))
+    c.close()
+    _, entries = read_recording(path)
+    seen = set()
+    for e in entries:
+        if e.dir == "c2s":
+            seen.add(e.msg["id"])
+        else:
+            assert e.msg["id"] in seen, f"response {e.msg['id']} recorded before its request"
+    assert len(seen) == 200

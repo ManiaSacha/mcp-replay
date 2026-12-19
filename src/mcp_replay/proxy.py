@@ -37,18 +37,19 @@ class _Log:
 
 
 def _pump(src: BinaryIO, dst: BinaryIO, log: _Log, direction: str) -> None:
-    """Copy lines from src to dst until EOF or until dst is gone, logging each one."""
+    """Log each line from src, then copy it to dst, until EOF or until dst is gone."""
     while True:
         line = src.readline()
         if not line:
             return
-        t = log.now()
+        # Log before forwarding: the peer cannot answer a line it has not seen yet,
+        # so a request is always recorded before its response.
+        log.write(log.now(), direction, line)
         try:
             dst.write(line)
             dst.flush()
         except (BrokenPipeError, OSError, ValueError):
-            return  # the other side is gone; the line was not delivered
-        log.write(t, direction, line)
+            return  # the other side is gone
 
 
 def _client_to_server(proc: subprocess.Popen[bytes], log: _Log) -> None:
