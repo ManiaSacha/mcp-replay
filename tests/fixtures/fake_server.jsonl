@@ -1,0 +1,11 @@
+{"mcp_replay": 1, "command": ["python", "tests/fake_server.py"], "recorded_at": "2026-12-21T20:18:55Z"}
+{"t": 0.000492, "dir": "c2s", "msg": {"jsonrpc": "2.0", "id": 0, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "demo-client", "version": "1.0"}}}}
+{"t": 0.01863, "dir": "s2c", "msg": {"jsonrpc": "2.0", "id": 0, "result": {"protocolVersion": "2025-06-18", "capabilities": {"tools": {}, "logging": {}}, "serverInfo": {"name": "fake-server", "version": "1.0.0"}}}}
+{"t": 0.018993, "dir": "c2s", "msg": {"jsonrpc": "2.0", "method": "notifications/initialized"}}
+{"t": 0.019097, "dir": "c2s", "msg": {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}}
+{"t": 0.019176, "dir": "s2c", "msg": {"jsonrpc": "2.0", "id": 1, "result": {"tools": [{"name": "echo", "description": "Echo the given text.", "inputSchema": {"type": "object", "properties": {"text": {"type": "string"}}}}, {"name": "add", "description": "Add two numbers.", "inputSchema": {"type": "object", "properties": {"a": {"type": "number"}, "b": {"type": "number"}}}}, {"name": "big", "description": "Return a large text payload.", "inputSchema": {"type": "object", "properties": {"size": {"type": "integer"}}}}, {"name": "fail", "description": "Always returns a tool error.", "inputSchema": {"type": "object", "properties": {}}}, {"name": "crash", "description": "Exit the server process.", "inputSchema": {"type": "object", "properties": {"code": {"type": "integer"}}}}]}}}
+{"t": 0.019334, "dir": "c2s", "msg": {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "add", "arguments": {"a": 2, "b": 40}}}}
+{"t": 0.019443, "dir": "s2c", "msg": {"jsonrpc": "2.0", "method": "notifications/message", "params": {"level": "info", "data": "adding"}}}
+{"t": 0.019484, "dir": "s2c", "msg": {"jsonrpc": "2.0", "id": 2, "result": {"content": [{"type": "text", "text": "42"}]}}}
+{"t": 0.01955, "dir": "c2s", "msg": {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "echo", "arguments": {"text": "hello"}}}}
+{"t": 0.019899, "dir": "s2c", "msg": {"jsonrpc": "2.0", "id": 3, "result": {"content": [{"type": "text", "text": "hello"}]}}}
