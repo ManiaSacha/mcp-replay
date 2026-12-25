@@ -29,6 +29,9 @@ mcp-replay = "mcp_replay.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/ManiaSacha/mcp-replay"
+Repository = "https://github.com/ManiaSacha/mcp-replay"
+Issues = "https://github.com/ManiaSacha/mcp-replay/issues"
+Changelog = "https://github.com/ManiaSacha/mcp-replay/blob/main/CHANGELOG.md"
 
 [tool.setuptools.dynamic]
 version = { attr = "mcp_replay.__version__" }

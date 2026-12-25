@@ -12,7 +12,7 @@ credentials.
 
 v0.1 supports the **stdio** transport.
 
-![mcp-replay demo: record a session, inspect it, replay it, and a clear error for an unrecorded request](docs/demo.gif)
+![mcp-replay demo: record a session, inspect it, replay it, and a clear error for an unrecorded request](https://raw.githubusercontent.com/ManiaSacha/mcp-replay/main/docs/demo.gif)
 
 ## Install
 
@@ -69,8 +69,8 @@ bot = WeatherBot(["mcp-replay", "replay", "tests/fixtures/weather.jsonl", "--str
 assert bot.forecast("Paris") == "sunny"   # deterministic: answered from the recording
 ```
 
-[`tests/test_example_client.py`](tests/test_example_client.py) is a complete, runnable pytest
-example of this pattern, using [`tests/fixtures/fake_server.jsonl`](tests/fixtures/fake_server.jsonl).
+[`tests/test_example_client.py`](https://github.com/ManiaSacha/mcp-replay/blob/main/tests/test_example_client.py) is a complete, runnable pytest
+example of this pattern, using [`tests/fixtures/fake_server.jsonl`](https://github.com/ManiaSacha/mcp-replay/blob/main/tests/fixtures/fake_server.jsonl).
 
 ## Commands
 
@@ -217,7 +217,7 @@ pytest
 ```
 
 Tests drive the real CLI against a small stdlib MCP server in
-[`tests/fake_server.py`](tests/fake_server.py).
+[`tests/fake_server.py`](https://github.com/ManiaSacha/mcp-replay/blob/main/tests/fake_server.py).
 
 The demo above is rendered from real runs of those commands. To regenerate it
 (Pillow is needed only for this, not by mcp-replay itself):
