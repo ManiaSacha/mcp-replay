@@ -83,7 +83,8 @@ mcp-replay record -o FILE -- SERVER_CMD [ARGS...]
 Spawns the server, forwards stdin/stdout both ways byte-for-byte, and logs a parsed copy of
 each line. The server's stderr passes straight through and is not recorded. `record` exits
 with the server's exit code and forwards SIGINT/SIGTERM to it. The file is flushed after every
-message, so a crash still leaves a valid recording.
+message, so a crash still leaves a valid recording. New recording files are created readable by
+their owner only (mode 600), since they may hold credentials.
 
 ### `replay`
 

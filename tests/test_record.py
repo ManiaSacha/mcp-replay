@@ -147,3 +147,22 @@ def test_every_response_is_recorded_after_its_request(tmp_path):
         else:
             assert e.msg["id"] in seen, f"response {e.msg['id']} recorded before its request"
     assert len(seen) == 200
+
+
+def test_bad_server_command_keeps_existing_recording(tmp_path):
+    path = tmp_path / "old.jsonl"
+    path.write_text("previous recording\n")
+    result = run_cli("record", "-o", str(path), "--", "definitely-not-a-real-command-xyz")
+    assert result.returncode == 127
+    assert path.read_text() == "previous recording\n"
+
+
+def test_new_recording_is_owner_only(tmp_path):
+    import os
+    import stat
+
+    path = tmp_path / "s.jsonl"
+    c = recorder(path)
+    c.request("tools/list")
+    c.close()
+    assert stat.S_IMODE(os.stat(path).st_mode) == 0o600

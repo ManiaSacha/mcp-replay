@@ -69,19 +69,20 @@ def record(output: str, command: list[str]) -> int:
     if not command:
         print("mcp-replay: record needs a server command after --", file=sys.stderr)
         return 2
-    try:
-        out = open(output, "w", encoding="utf-8", newline="\n")
+    try:  # start the server first, so a typo in its command never truncates OUTPUT
+        proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
     except OSError as e:
+        print(f"mcp-replay: cannot start server {command[0]!r}: {e.strerror}", file=sys.stderr)
+        return 127
+    try:  # recordings may hold credentials: new files are readable by the owner only
+        fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        out = open(fd, "w", encoding="utf-8", newline="\n")
+    except OSError as e:
+        proc.kill()
+        proc.wait()
         print(f"mcp-replay: cannot write {output}: {e.strerror}", file=sys.stderr)
         return 2
     with out:
-        try:
-            proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-        except OSError as e:
-            out.close()
-            os.unlink(output)
-            print(f"mcp-replay: cannot start server {command[0]!r}: {e.strerror}", file=sys.stderr)
-            return 127
         log = _Log(RecordingWriter(out, Header(command=command)))
         forward = lambda signum, _frame: proc.send_signal(signum)  # noqa: E731
         for sig in (signal.SIGINT, signal.SIGTERM):
