@@ -16,10 +16,16 @@ v0.1 supports the **stdio** transport.
 
 ## Install
 
-Not on PyPI yet. Install from GitHub:
+From [PyPI](https://pypi.org/project/mcp-replay/):
 
 ```bash
-pip install git+https://github.com/ManiaSacha/mcp-replay
+pip install mcp-replay
+```
+
+Or, to get the `mcp-replay` command in its own isolated environment:
+
+```bash
+pipx install mcp-replay
 ```
 
 ## 30-second quickstart
