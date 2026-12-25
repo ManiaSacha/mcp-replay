@@ -1,0 +1,10 @@
+version: 2
+updates:
+  # mcp-replay has no runtime dependencies; keep the CI and publish actions current.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
