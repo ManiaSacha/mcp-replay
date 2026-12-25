@@ -2,12 +2,21 @@
 
 from __future__ import annotations
 
+import re
 import shlex
 from collections import Counter
 from typing import Any
 
 from mcp_replay.matching import Exchange, build_exchanges
 from mcp_replay.recording import Entry, Header
+
+
+_CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
+
+
+def printable(text: str) -> str:
+    """Neutralize terminal control characters (escape sequences) from recorded data."""
+    return _CONTROL.sub(lambda m: f"\\x{ord(m.group()):02x}", text)
 
 
 def _first_line(text: Any, limit: int = 70) -> str:
@@ -94,4 +103,4 @@ def summarize(name: str, header: Header, entries: list[Entry]) -> str:
     out += ["", "Calls per tool", *_table(calls)]
     errors = _errors(exchanges, entries)
     out += ["", f"Errors ({len(errors)})", *([f"  {e}" for e in errors] or ["  (none)"])]
-    return "\n".join(out) + "\n"
+    return printable("\n".join(out)) + "\n"

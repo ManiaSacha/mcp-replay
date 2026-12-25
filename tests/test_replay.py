@@ -131,3 +131,12 @@ def test_bad_recording_file(tmp_path):
     result = run_cli("replay", str(path))
     assert result.returncode == 2
     assert "bad.jsonl:1: invalid JSON" in result.stderr
+
+
+def test_unmatched_report_neutralizes_terminal_escapes(tmp_path):
+    path = tmp_path / "s.jsonl"
+    write_recording(path, Header(["srv"]), [])
+    line = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "x\x9b2J", "params": {}},
+                      ensure_ascii=False)
+    result = run_cli("replay", str(path), input=line + "\n")
+    assert "\x9b" not in result.stderr and "x\\x9b2J" in result.stderr

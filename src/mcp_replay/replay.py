@@ -8,6 +8,7 @@ import sys
 import time
 from typing import IO, Any
 
+from mcp_replay.inspect import printable
 from mcp_replay.matching import Exchange, Matcher, SequentialMatcher, build_exchanges, canonical
 from mcp_replay.recording import Entry
 
@@ -104,7 +105,7 @@ class ReplayServer:
         return _error(msg_id, NO_MATCH, f"mcp-replay: no recorded response for {method}", data)
 
     def _report(self, text: str) -> None:
-        print(f"mcp-replay: {text}", file=self.log, flush=True)
+        print(f"mcp-replay: {printable(text)}", file=self.log, flush=True)
 
     def serve(self, stdin: IO[bytes], stdout: IO[bytes]) -> int:
         for raw in stdin:

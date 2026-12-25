@@ -60,3 +60,20 @@ def test_inspect_empty_recording(tmp_path):
 def test_inspect_bad_file(tmp_path):
     result = run_cli("inspect", str(tmp_path / "missing.jsonl"))
     assert result.returncode == 2 and "cannot open recording" in result.stderr
+
+
+def test_inspect_neutralizes_terminal_escapes(tmp_path):
+    from mcp_replay.recording import Entry
+
+    path = tmp_path / "esc.jsonl"
+    evil = "\x1b]0;pwned\x07\x1b[2Jhidden\x9b31m"
+    write_recording(path, Header(["srv\x1b[31m"]), [
+        Entry(0, "c2s", msg={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}),
+        Entry(0, "s2c", msg={"jsonrpc": "2.0", "id": 1,
+                             "result": {"tools": [{"name": "x", "description": evil}]}}),
+        Entry(0, "s2c", raw="log \x1b[2J line"),
+    ])
+    out = run_cli("inspect", str(path)).stdout
+    assert "\x1b" not in out and "\x07" not in out and "\x9b" not in out
+    assert "\\x1b]0;pwned\\x07\\x1b[2Jhidden\\x9b31m" in out
+    assert "srv\\x1b[31m" in out
