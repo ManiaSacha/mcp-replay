@@ -86,13 +86,18 @@ def run_scenes(workdir: Path) -> list[tuple[str, str, list[str]]]:
     """Run every demo command for real and return (comment, command, output lines)."""
     shutil.copy(ROOT / "tests" / "fake_server.py", workdir / "server.py")
     shutil.copy(ROOT / "scripts" / "demo_client.py", workdir / "client.py")
+    # A `python` link to this interpreter, first on PATH, keeps commands (and the command
+    # stored in the recording, shown by inspect) free of local paths.
+    shim = workdir / ".bin"
+    shim.mkdir()
+    (shim / "python").symlink_to(sys.executable)
     env = dict(os.environ)
-    env["PATH"] = str(Path(sys.executable).parent) + os.pathsep + env.get("PATH", "")
+    env["PATH"] = os.pathsep.join([str(shim), str(Path(sys.executable).parent), env["PATH"]])
     if not shutil.which("mcp-replay", path=env["PATH"]):
         sys.exit("mcp-replay is not installed in this environment: run `pip install -e .` first")
     results = []
     for comment, command in SCENES:
-        argv = [sys.executable if a == "python" else a for a in shlex.split(command)]
+        argv = shlex.split(command)
         proc = subprocess.run(argv, cwd=workdir, env=env, text=True, timeout=60,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         results.append((comment, command, proc.stdout.rstrip("\n").splitlines()))
