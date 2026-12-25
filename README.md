@@ -152,7 +152,8 @@ Writes a copy with sensitive values replaced by `"[REDACTED]"`:
 
 - `--key NAME`: the value of every object key with this name, at any depth, whatever its type.
   Names compare case-insensitively, with `-` and `_` treated alike, so `--key api_key` also
-  catches `API-KEY`.
+  catches `API-KEY`. Strings that themselves hold JSON, as MCP tool results often do, are
+  searched too.
 - `--pattern REGEX`: every match inside any string, including non-JSON lines.
 - Both also apply to the recorded server command (`--token X`, `--token=X`).
 

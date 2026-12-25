@@ -103,3 +103,23 @@ def test_redacted_recording_still_replays(tmp_path):
     # other fields must still match exactly
     assert "error" in ask({"url": "https://y.test", "api_key": "sk-different"})
     assert "error" in ask({"url": "https://x.test"})
+
+
+def test_key_inside_json_text(tmp_path):
+    """MCP tool results usually carry JSON as text: --key must reach inside it."""
+    src, out = tmp_path / "in.jsonl", tmp_path / "out.jsonl"
+    inner = json.dumps({"token": "s3cr3t", "user": "bob", "nested": {"api_key": "k3y"}})
+    untouched = '{"user":   "bob"}'
+    write_recording(src, Header(["srv"]), [Entry(0, "s2c", msg={
+        "jsonrpc": "2.0", "id": 1,
+        "result": {"content": [{"type": "text", "text": inner},
+                               {"type": "text", "text": untouched},
+                               {"type": "text", "text": "{not json"}]}})])
+    counts = redact_file(str(src), str(out), ["token", "api_key"], [])
+    content = read_recording(out)[1][0].msg["result"]["content"]
+    assert json.loads(content[0]["text"]) == {
+        "token": "[REDACTED]", "user": "bob", "nested": {"api_key": "[REDACTED]"}}
+    assert content[1]["text"] == untouched  # no match: original formatting kept
+    assert content[2]["text"] == "{not json"
+    assert counts["token"] == 1 and counts["api_key"] == 1
+    assert "s3cr3t" not in out.read_text() and "k3y" not in out.read_text()

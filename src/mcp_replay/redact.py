@@ -5,6 +5,7 @@ Writes a new file; the original is never modified.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import tempfile
@@ -45,8 +46,22 @@ class Redactor:
         if isinstance(v, list):
             return [self.value(item) for item in v]
         if isinstance(v, str):
-            return self.text(v)
+            return self.text(self._embedded_json(v))
         return v
+
+    def _embedded_json(self, s: str) -> str:
+        """Apply key rules inside strings that hold JSON, as MCP tool results often do."""
+        if not self.keys or s.lstrip()[:1] not in ("{", "["):
+            return s
+        try:
+            inner = json.loads(s)
+        except ValueError:
+            return s
+        before = sum(self.counts[k] for k in self.keys.values())
+        redacted = self.value(inner)
+        if sum(self.counts[k] for k in self.keys.values()) == before:
+            return s  # nothing matched: keep the original text byte-for-byte
+        return json.dumps(redacted, ensure_ascii=False)
 
     def command(self, argv: list[str]) -> list[str]:
         """Redact `--key value`, `--key=value` and `key=value` arguments, then patterns."""
