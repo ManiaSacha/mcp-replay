@@ -4,6 +4,31 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-25
+
+### Security
+
+- `redact --key` now also redacts keys inside strings that hold JSON, as MCP
+  tool results usually do. Previously such values were left in place and the
+  command reported 0 redactions.
+- New recordings are created readable by their owner only (mode 600), since they
+  may contain credentials.
+- `inspect` and replay's stderr reports show terminal control characters from
+  recorded data as `\xNN` instead of passing escape sequences to the terminal.
+
+### Fixed
+
+- `record` no longer deletes an existing file at the output path when the server
+  command fails to start.
+
+### Changed
+
+- README links and the demo image use absolute URLs so they work on PyPI; the
+  package lists Repository, Issues and Changelog URLs.
+- License metadata uses the SPDX `license = "MIT"` form.
+- Added a security policy, and hardened CI (no persisted checkout credentials,
+  Dependabot for GitHub Actions).
+
 ## [0.1.0] - 2026-12-24
 
 First release. Python 3.10+, no runtime dependencies, stdio transport.
@@ -31,4 +56,5 @@ First release. Python 3.10+, no runtime dependencies, stdio transport.
   `"[REDACTED]"` value matches any value at replay.
 - Versioned JSONL recording format (version 1), documented in the README.
 
+[0.1.1]: https://github.com/ManiaSacha/mcp-replay/releases/tag/v0.1.1
 [0.1.0]: https://github.com/ManiaSacha/mcp-replay/releases/tag/v0.1.0
