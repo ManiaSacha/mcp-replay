@@ -12,6 +12,8 @@ credentials.
 
 v0.1 supports the **stdio** transport.
 
+![mcp-replay demo: record a session, inspect it, replay it, and a clear error for an unrecorded request](docs/demo.gif)
+
 ## Install
 
 Not on PyPI yet. Install from GitHub:
@@ -214,6 +216,14 @@ pytest
 
 Tests drive the real CLI against a small stdlib MCP server in
 [`tests/fake_server.py`](tests/fake_server.py).
+
+The demo above is rendered from real runs of those commands. To regenerate it
+(Pillow is needed only for this, not by mcp-replay itself):
+
+```bash
+pip install -e . pillow
+python scripts/make_demo_gif.py
+```
 
 ## License
 
